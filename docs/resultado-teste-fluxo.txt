@@ -1,0 +1,59 @@
+# Saída de scripts/teste-fluxo.sh - execução de 06/12/2026
+# config-server + ticket-service + technical-service + financial-service (jars gerados por ./mvnw package)
+# broker Kafka KRaft de nó único; KAFKA_BOOTSTRAP_SERVERS apontando para ele
+
+
+== 1. Config Server disponibiliza as configurações
+  [OK]    ticket-service -> server.port=8081
+  [OK]    technical-service -> server.port=8082
+  [OK]    financial-service -> server.port=8083
+  [OK]    configuração do Kafka publicada
+  [OK]    configuração do H2 publicada
+
+== 2. ticket-service - abrir chamados (POST /api/chamados)
+  [OK]    chamado TECNICO aberto (HTTP 201)
+  [OK]    status inicial ABERTO
+         id do chamado técnico: 1
+  [OK]    chamado FINANCEIRO aberto (HTTP 201)
+         id do chamado financeiro: 2
+  [OK]    chamado inválido rejeitado (HTTP 400)
+
+== 3. Consumo das filas chamado-tecnico e chamado-financeiro
+  [OK]    technical-service recebeu o chamado 1
+  [OK]    somente id, nomeCliente e descricao preenchidos
+  [OK]    financial-service recebeu o chamado 2
+  [OK]    somente id, nomeCliente e descricao preenchidos
+  [OK]    chamado financeiro NÃO foi para o technical-service (HTTP 404)
+  [OK]    chamado técnico NÃO foi para o financial-service (HTTP 404)
+
+== 4. Atualizar os dados (PUT)
+  [OK]    PUT /api/chamados/tecnico/1 (HTTP 200)
+  [OK]    dados técnicos gravados
+  [OK]    PUT /api/chamados/financeiro/2 (HTTP 200)
+  [OK]    dados da fatura gravados
+
+== 5. Consultas e listagens (GET)
+  [OK]    GET /api/chamados/1 (HTTP 200)
+  [OK]    GET /api/chamados (HTTP 200)
+  [OK]    GET /api/chamados/tecnico (HTTP 200)
+  [OK]    GET /api/chamados/financeiro (HTTP 200)
+  [OK]    chamado inexistente (HTTP 404)
+
+== 6. Histórico (GET /api/chamados/{id}/historico)
+  [OK]    histórico do chamado 1 (HTTP 200)
+  [OK]    evento de abertura
+  [OK]    evento de encaminhamento para a fila
+  [OK]    evento devolvido pelo technical-service
+  [OK]    evento da atualização técnica
+         [{"id":1,"idChamado":1,"dataHora":"2026-12-06T12:37:56.336662","evento":"Chamado aberto - categoria TECNICO"}
+         {"id":2,"idChamado":1,"dataHora":"2026-12-06T12:37:56.441572","evento":"Chamado encaminhado para a fila chamado-tecnico"}
+         {"id":5,"idChamado":1,"dataHora":"2026-12-06T12:37:57.972384","evento":"[TECNICO] Chamado recebido pelo atendimento técnico e encaminhado para a equipe técnica"}
+         {"id":7,"idChamado":1,"dataHora":"2026-12-06T12:37:58.131957","evento":"[TECNICO] Dados técnicos atualizados - visita técnica necessária"}]
+  [OK]    chamado 2 encaminhado para a fila financeira
+  [OK]    evento devolvido pelo financial-service
+
+== 7. Fechar chamado (extensão)
+  [OK]    PUT /api/chamados/1/fechar (HTTP 200)
+  [OK]    status FECHADO
+
+RESULTADO: todos os passos aprovados

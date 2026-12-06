@@ -1,0 +1,86 @@
+### Requisições de exemplo (extensão REST Client do VS Code ou HTTP Client do IntelliJ)
+
+### Config Server - configurações de cada serviço
+GET http://localhost:8888/ticket-service/default
+
+###
+GET http://localhost:8888/technical-service/default
+
+###
+GET http://localhost:8888/financial-service/default
+
+### MS 1 - Abrir chamado técnico
+POST http://localhost:8081/api/chamados
+Content-Type: application/json
+
+{
+  "nomeCliente": "Maria da Silva",
+  "email": "maria@email.com",
+  "telefone": "(11) 99999-0000",
+  "categoria": "TECNICO",
+  "descricao": "Internet caindo várias vezes ao dia"
+}
+
+### MS 1 - Abrir chamado financeiro
+POST http://localhost:8081/api/chamados
+Content-Type: application/json
+
+{
+  "nomeCliente": "João Pereira",
+  "email": "joao@email.com",
+  "telefone": "(11) 98888-1111",
+  "categoria": "FINANCEIRO",
+  "descricao": "Cobrança em duplicidade na fatura de novembro"
+}
+
+### MS 1 - Consultar chamado
+GET http://localhost:8081/api/chamados/1
+
+### MS 1 - Listar chamados (filtros opcionais: categoria, status)
+GET http://localhost:8081/api/chamados
+
+###
+GET http://localhost:8081/api/chamados?categoria=TECNICO&status=ABERTO
+
+### MS 1 - Consultar histórico
+GET http://localhost:8081/api/chamados/1/historico
+
+### MS 1 - Fechar chamado (extensão)
+PUT http://localhost:8081/api/chamados/1/fechar
+
+### MS 2 - Atualizar os dados do chamado técnico
+PUT http://localhost:8082/api/chamados/tecnico/1
+Content-Type: application/json
+
+{
+  "tipoConexao": "FIBRA",
+  "velocidadeContratada": 500,
+  "velocidadeInformada": 20,
+  "possuiSinal": true,
+  "enderecoInstalacao": "Rua das Flores, 100 - São Paulo/SP",
+  "necessitaVisita": true
+}
+
+### MS 2 - Consultar chamado técnico
+GET http://localhost:8082/api/chamados/tecnico/1
+
+### MS 2 - Listar chamados técnicos (filtro opcional: necessitaVisita)
+GET http://localhost:8082/api/chamados/tecnico
+
+### MS 3 - Atualizar os dados do chamado financeiro
+PUT http://localhost:8083/api/chamados/financeiro/2
+Content-Type: application/json
+
+{
+  "numeroFatura": "FAT-2026-000123",
+  "valorFatura": 129.90,
+  "dataVencimento": "2026-12-10",
+  "dataPagamento": "2026-12-08",
+  "formaPagamento": "PIX"
+}
+
+### MS 3 - Consultar chamado financeiro
+GET http://localhost:8083/api/chamados/financeiro/2
+
+### MS 3 - Listar chamados financeiros (filtro opcional: numeroFatura)
+GET http://localhost:8083/api/chamados/financeiro
