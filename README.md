@@ -50,7 +50,7 @@ flowchart LR
 ├── scripts/
 │   ├── teste-fluxo.sh           # teste ponta a ponta (Linux / macOS / Git Bash)
 │   └── teste-fluxo.ps1          # teste ponta a ponta (PowerShell)
-├── docs/resultado-teste-fluxo.txt
+├── docs/                        # saídas dos testes ponta a ponta
 ├── requests.http                # requisições de exemplo (VS Code REST Client / IntelliJ)
 └── docker-compose.yml
 ```
@@ -243,7 +243,10 @@ bash scripts/teste-fluxo.sh                                    # Linux, macOS, G
 powershell -ExecutionPolicy Bypass -File scripts\teste-fluxo.ps1   # Windows
 ```
 
-O script percorre o fluxo inteiro: configurações do config-server, abertura de chamados, consumo das filas, PUTs, consultas, histórico e fechamento. A saída de uma execução está em [`docs/resultado-teste-fluxo.txt`](docs/resultado-teste-fluxo.txt).
+O script percorre o fluxo inteiro: configurações do config-server, abertura de chamados, consumo das filas, PUTs, consultas, histórico e fechamento. Saídas de execuções aprovadas:
+
+- [`docs/resultado-teste-fluxo-docker.txt`](docs/resultado-teste-fluxo-docker.txt): ambiente completo com `docker compose up -d --build`, teste em PowerShell no Windows;
+- [`docs/resultado-teste-fluxo.txt`](docs/resultado-teste-fluxo.txt): serviços executados pelos jars, teste em bash.
 
 ## Decisões de projeto
 

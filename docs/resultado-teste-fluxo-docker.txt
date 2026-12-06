@@ -1,0 +1,62 @@
+# Saída de scripts\teste-fluxo.ps1 - Windows PowerShell 5.1 (06/12/2026)
+# Ambiente completo no Docker Desktop 29.10.1: docker compose up -d --build
+# (kafka, config-server, ticket-service, technical-service, financial-service)
+
+== 1. Config Server disponibiliza as configuracoes
+  [OK]    ticket-service -> server.port=8081
+  [OK]    technical-service -> server.port=8082
+  [OK]    financial-service -> server.port=8083
+  [OK]    configuracao do Kafka publicada
+  [OK]    configuracao do H2 publicada
+
+== 2. ticket-service - abrir chamados (POST /api/chamados)
+  [OK]    chamado TECNICO aberto (HTTP 201)
+  [OK]    status inicial ABERTO
+         id do chamado tecnico: 5
+  [OK]    chamado FINANCEIRO aberto (HTTP 201)
+         id do chamado financeiro: 6
+  [OK]    chamado invalido rejeitado (HTTP 400)
+
+== 3. Consumo das filas chamado-tecnico e chamado-financeiro
+  [OK]    technical-service recebeu o chamado 5
+  [OK]    somente id, nomeCliente e descricao preenchidos
+  [OK]    financial-service recebeu o chamado 6
+  [OK]    somente id, nomeCliente e descricao preenchidos
+  [OK]    chamado financeiro NAO foi para o technical-service (HTTP 404)
+  [OK]    chamado tecnico NAO foi para o financial-service (HTTP 404)
+
+== 4. Atualizar os dados (PUT)
+  [OK]    PUT /api/chamados/tecnico/5 (HTTP 200)
+  [OK]    dados tecnicos gravados
+  [OK]    PUT /api/chamados/financeiro/6 (HTTP 200)
+  [OK]    dados da fatura gravados
+
+== 5. Consultas e listagens (GET)
+  [OK]    GET /api/chamados/5 (HTTP 200)
+  [OK]    GET /api/chamados (HTTP 200)
+  [OK]    GET /api/chamados/tecnico (HTTP 200)
+  [OK]    GET /api/chamados/financeiro (HTTP 200)
+  [OK]    chamado inexistente (HTTP 404)
+
+== 6. Historico (GET /api/chamados/{id}/historico)
+  [OK]    historico do chamado 5 (HTTP 200)
+  [OK]    evento de abertura
+  [OK]    evento de encaminhamento para a fila
+  [OK]    evento devolvido pelo technical-service
+  [OK]    evento da atualizacao tecnica
+
+dataHora                   evento
+--------                   ------
+2026-12-06T13:09:19.260199 Chamado aberto - categoria TECNICO
+2026-12-06T13:09:19.277528 Chamado encaminhado para a fila chamado-tecnico
+2026-12-06T13:09:19.312779 [TECNICO] Chamado recebido pelo atendimento técnico e encaminhado para a equipe técnica
+2026-12-06T13:09:19.799207 [TECNICO] Dados técnicos atualizados - visita técnica necessária
+
+  [OK]    chamado 6 encaminhado para a fila financeira
+  [OK]    evento devolvido pelo financial-service
+
+== 7. Fechar chamado (extensao)
+  [OK]    PUT /api/chamados/5/fechar (HTTP 200)
+  [OK]    status FECHADO
+
+RESULTADO: todos os passos aprovados
