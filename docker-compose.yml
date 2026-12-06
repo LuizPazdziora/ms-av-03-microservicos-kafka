@@ -44,6 +44,7 @@ services:
       - "8888:8888"
     environment:
       SPRING_CLOUD_CONFIG_SERVER_NATIVE_SEARCH_LOCATIONS: file:/config-repo
+      TZ: America/Sao_Paulo
     volumes:
       - ./config-repo:/config-repo:ro
     healthcheck:
@@ -60,6 +61,7 @@ services:
     environment:
       CONFIG_SERVER_URL: http://config-server:8888
       KAFKA_BOOTSTRAP_SERVERS: kafka:29092
+      TZ: America/Sao_Paulo
     volumes:
       - ticket-data:/app/data
     depends_on:
@@ -77,6 +79,7 @@ services:
     environment:
       CONFIG_SERVER_URL: http://config-server:8888
       KAFKA_BOOTSTRAP_SERVERS: kafka:29092
+      TZ: America/Sao_Paulo
     volumes:
       - technical-data:/app/data
     depends_on:
@@ -94,6 +97,7 @@ services:
     environment:
       CONFIG_SERVER_URL: http://config-server:8888
       KAFKA_BOOTSTRAP_SERVERS: kafka:29092
+      TZ: America/Sao_Paulo
     volumes:
       - financial-data:/app/data
     depends_on:

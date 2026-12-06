@@ -21,7 +21,9 @@ function Req($metodo, $url, $json) {
     }
     try {
         $r = Invoke-WebRequest @params
-        return @{ Status = [int]$r.StatusCode; Body = [string]$r.Content }
+        # le o corpo como UTF-8 (o PowerShell 5.1 assume ISO-8859-1 quando a resposta nao informa o charset)
+        $body = [System.Text.Encoding]::UTF8.GetString($r.RawContentStream.ToArray())
+        return @{ Status = [int]$r.StatusCode; Body = $body }
     } catch {
         $resp = $_.Exception.Response
         if ($null -eq $resp) { return @{ Status = 0; Body = $_.Exception.Message } }
