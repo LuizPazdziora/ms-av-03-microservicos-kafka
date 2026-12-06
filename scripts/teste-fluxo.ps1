@@ -2,6 +2,9 @@
 # Pre-requisito: Kafka + config-server + ticket-service + technical-service + financial-service no ar.
 # Uso:  powershell -ExecutionPolicy Bypass -File scripts\teste-fluxo.ps1
 
+# acentos corretos no console do Windows
+[Console]::OutputEncoding = [System.Text.Encoding]::UTF8
+
 $CONFIG     = "http://localhost:8888"
 $TICKET     = "http://localhost:8081"
 $TECNICO    = "http://localhost:8082"
